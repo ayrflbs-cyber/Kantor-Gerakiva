@@ -61,6 +61,10 @@ window.makeSound = function (world) {
       else if ((k === 'ngobrol' || k === 'rapat') && R() < .035) babble(c, t, v);
       else if (k === 'game' && R() < .16) tone([523, 659, 784, 988, 1175][R() * 5 | 0], t, .09, v * .035, 'square');
       else if (k === 'papan' && R() < .12) hiss(t, .1, 2900 + R() * 900, v * .05, { q: 9 });
+      else if (world.malam && c.state === 'kerja' && (k === 'teras' || k === 'nonton' || k === 'kasur')) { if (R() < .5) tone(1500 + R() * 500, t + R() * .08, .03, v * .03, 'sine') }
+      else if (k === 'teras' && world.malam) { if (R() < .22) hiss(t + R() * .1, .03 + R() * .05, 900 + R() * 2200, v * .07, { q: 3 }); if (R() < .012) babble(c, t, v) }
+      else if (k === 'nonton' && R() < .09) tone([262, 330, 392, 440][R() * 4 | 0], t, .22, v * .025, 'triangle')
+      else if (k === 'kasur' && R() < .02) hiss(t, 1.1, 260, v * .08, { type: 'lowpass', a: .5 })
       else if (k === 'makan' && R() < .07) hiss(t, .06, 1300, v * .1, { q: 2 })
     }
     if (t > bird) { if (night()) { bird = t + .9 + R() * 1.6; for (let i = 0; i < 4; i++) tone(4300, t + i * .06, .04, .007, 'sine') } else { bird = t + 2.5 + R() * 6; const b = 2300 + R() * 1400; for (let i = 0, n = 2 + R() * 4 | 0; i < n; i++) tone(b * (1 + R() * .2), t + i * .13, .1, .013, 'sine', b * (1.25 - R() * .5)) } }
