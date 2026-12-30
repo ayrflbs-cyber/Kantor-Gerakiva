@@ -37,7 +37,7 @@ function room(end, bus) { const b = bird; for (let t = 1; t < end;) { alam(t, bu
   // yang terdengar = yang terlihat: di tengah layar jelas, di pinggir pelan, di luar layar hampir hilang
   const ear = c => { const m = world.cam, d = Math.hypot(c.x - m.x, c.z - m.z), q = Math.max(0, 1 - d / (m.d * .3 + 2)); return q * q * Math.min(1, Math.max(.16, 24 / m.d)) };
   const night = () => { const h = world.hour ?? new Date().getHours(); return h < 5 || h >= 18 };
-  const lantai = c => c.x > 24 && c.z > 7 && c.z < 18 ? 'kayu' : c.x < 6 && c.z < 6 || c.x > 6 && c.x < 14 && c.z < 6 ? 'ubin' : c.z > 18 && c.x > 20 ? 'beton' : 'papan';
+  const lantai = c => c.x > 32.5 && c.z > 7 ? 'ubin' : c.x > 24 && c.z > 7 && c.z < 18 ? 'kayu' : c.x < 6 && c.z < 6 || c.x > 6 && c.x < 14 && c.z < 6 ? 'ubin' : c.z > 18 && c.x > 20 ? 'beton' : 'papan';
   const suara = (c, t, v) => { const b = c.tk ? 118 : 190 + (c.ph * 47 % 170); for (let i = 0, n = 2 + R() * 3 | 0; i < n; i++) tone(b * (1 + (R() - .4) * .5), t + i * .1, .085, v * .11, 'triangle', b * (1 + (R() - .5) * .4)) };
   // satu bunyi pendek per gerakan, dipanggil tepat saat gerakannya terjadi
   const FX = {
@@ -51,6 +51,7 @@ function room(end, bus) { const b = bird; for (let t = 1; t < end;) { alam(t, bu
     palu(t, v) { tone(880, t, .09, v * .3, 'triangle', 620); tone(2350, t, .05, v * .12, 'sine'); hiss(t, .025, 2600, v * .6, { q: 1 }); hiss(t, .09, 240, v * .9, { type: 'lowpass' }) },
     gergaji(t, v) { hiss(t, .3, 1700 + R() * 300, v * .5, { to: 2900, q: 1.6, a: .07 }); hiss(t, .28, 520, v * .24, { q: 2, a: .06 }) },
     sekop(t, v) { hiss(t, .32, 1300, v * .6, { to: 700, q: .7, a: .05 }); tone(1250, t, .06, v * .06, 'triangle'); hiss(t + .85, .3, 850, v * .4, { q: .6, a: .04 }) },
+    gowes(t, v) { hiss(t, .02, 2600, v * .3, { q: 3 }); hiss(t + .09, .015, 3400, v * .18, { q: 4 }) }, kring(t, v) { [0, .16].forEach(k => { tone(2350, t + k, .5, v * .3, 'sine'); tone(3520, t + k, .3, v * .12, 'sine') }) },
     bata(t, v) { tone(520, t, .05, v * .16, 'triangle', 330); hiss(t, .04, 1500, v * .5, { q: 2 }); hiss(t + .5, .3, 2100, v * .16, { q: 1, a: .1 }) }, kuas(t, v) { hiss(t, .5, 2400, v * .17, { q: .8, a: .2 }) },
     buka(t, v) { tone(170, t, .32, v * .09, 'sawtooth', 260, fx, .1); hiss(t, .3, 700, v * .2, { a: .1 }) }, tutup(t, v) { hiss(t + .25, .09, 230, v * .9, { type: 'lowpass' }); hiss(t + .25, .02, 1900, v * .25) }
   };
@@ -61,23 +62,26 @@ function room(end, bus) { const b = bird; for (let t = 1; t < end;) { alam(t, bu
   const ns = (g, f, q, vol, type = 'bandpass') => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), k = ac.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; k.gain.value = vol; s.connect(b); b.connect(k); k.connect(g); s.start(0, R()); return s }, os = (g, f, type, vol) => { const o = ac.createOscillator(), k = ac.createGain(); o.type = type; o.frequency.value = f; k.gain.value = vol; o.connect(k); k.connect(g); o.start(); return o };
   const LP = {
     kopi: g => [ns(g, 850, .7, .22), ns(g, 3600, .6, .08), os(g, 100, 'triangle', .07)], wash: g => [ns(g, 2700, .5, .3), ns(g, 600, .8, .12)], gelas: g => [ns(g, 2500, .5, .24), ns(g, 700, .8, .1)], siram: g => [ns(g, 4200, .8, .16), ns(g, 1500, 1.5, .08)], kulkas: g => [os(g, 100, 'triangle', .09), os(g, 50, 'sine', .14)],
+    gowes: g => [ns(g, 520, .6, .07), ns(g, 3800, 2, .02)], mobil: g => [os(g, 62, 'sawtooth', .05), ns(g, 300, .6, .3, 'lowpass'), ns(g, 1100, .5, .06)], giling: g => [os(g, 150, 'sawtooth', .05), ns(g, 1900, 1, .16), ns(g, 420, 1, .12)],
     bor: g => [os(g, 185, 'sawtooth', .09), os(g, 372, 'square', .035), ns(g, 2900, 1.2, .16)], molen: g => [os(g, 41, 'sawtooth', .1), ns(g, 420, 1.1, .16), ns(g, 160, .8, .3, 'lowpass')], api: g => [ns(g, 380, .5, .16, 'lowpass')], vakum: g => [os(g, 210, 'triangle', .02), ns(g, 1400, .5, .035)]
   };
   let tikke = 0;
-  const END = { wc: (t, v) => { hiss(t, 2.8, 1500, v * .7, { to: 300, q: .6, a: .15 }); tone(210, t + .9, 1.3, v * .1, 'sine', 80) }, kopi: (t, v) => [1320, 1760].forEach((f, i) => tone(f, t + i * .12, .25, v * .12)), kulkas: (t, v) => hiss(t, .13, 170, v, { type: 'lowpass' }) };
+  const END = { antar: (t, v) => { tone(1750, t, .16, v * .2, 'triangle'); tone(2300, t + .07, .14, v * .12, 'triangle') }, pesan: (t, v) => tone(1320, t, .25, v * .15), wc: (t, v) => { hiss(t, 2.8, 1500, v * .7, { to: 300, q: .6, a: .15 }); tone(210, t + .9, 1.3, v * .1, 'sine', 80) }, kopi: (t, v) => [1320, 1760].forEach((f, i) => tone(f, t + i * .12, .25, v * .12)), kulkas: (t, v) => hiss(t, .13, 170, v, { type: 'lowpass' }) };
   const BEGIN = { wc: (t, v) => { hiss(t + .2, .07, 260, v * .8, { type: 'lowpass' }); tone(620, t + .3, .04, v * .12, 'square') }, kulkas: (t, v) => hiss(t, .1, 1300, v * .5), sofa: (t, v) => hiss(t, .35, 260, v * .5, { type: 'lowpass', a: .05 }), nonton: (t, v) => hiss(t, .35, 260, v * .5, { type: 'lowpass', a: .05 }), kasur: (t, v) => { hiss(t, .5, 420, v * .4, { type: 'lowpass', a: .1 }); tone(210, t + .15, .2, v * .05, 'sawtooth', 160) } };
   function office(t) {
     tikke++;
-    for (const c of [...world.chars, ...(world.tukang || [])]) {
+    for (const c of [...world.chars, ...(world.tukang || []), ...(world.khusus || [])]) {
       const v = ear(c), k = c.path.length ? 'jalan' : c.go?.k, m = mem.get(c.id) || { k, st: c.state }; mem.set(c.id, m);
       if (k !== m.k) { if (k !== 'jalan') BEGIN[k]?.(t, v); END[m.k]?.(t, v); m.k = k }
       if (c.state !== m.st) { if (c.state === 'butuh') ting('butuh'); m.st = c.state }
       if (LP[k]) loop(c.id + k, v, LP[k]);
       if (k === 'print' && tikke % 5 === 0) { hiss(t, .3, tikke % 10 ? 1500 : 1000, v * .3, { q: 3, a: .03 }); tone(tikke % 10 ? 250 : 205, t, .3, v * .07, 'sawtooth') }
-      if (k === 'game' && R() < .3) tone([523, 659, 784, 988, 1175][R() * 5 | 0], t, .08, v * .1, 'square');
+      if (c.ride) loop('gowes', v * Math.min(1, c.ride.v / 3), LP.gowes);
+      if ((k === 'game' || k === 'ogame') && R() < .3) tone([523, 659, 784, 988, 1175][R() * 5 | 0], t, .08, v * .1, 'square');
       if (k === 'buku' && R() < .06) FX.halaman(t, v)
     }
     if (!world.malam) loop('molen', ear({ x: 30.3, z: 20.2 }) * .8, LP.molen); else { const p = ear({ x: 28, z: 13 }), q = ear({ x: 28, z: 1 }); loop('api', p, LP.api); if (R() < .5) hiss(t + R() * .1, .01 + R() * .03, 1200 + R() * 2600, p * (.2 + R() * .5), { q: 2 }); if (tikke % 3 === 0 && R() < .8) tone([262, 330, 392, 440, 523][R() * 5 | 0], t, .24, q * .1, 'triangle') }
+    (world.mobil || []).forEach((m, i) => { const d = Math.hypot(m.x - world.cam.x, m.z - world.cam.z), v = Math.max(0, 1 - d / (world.cam.d * .45 + 8)); if (v > 0) loop('mobil' + i, v * v * .55, LP.mobil) });
     if (world.vac) loop('vakum', ear(world.vac), LP.vakum);
     for (const [id, l] of loops) if (l.seen !== tikke) { l.g.gain.setTargetAtTime(0, ac.currentTime, .08); l.n.forEach(n => { try { n.stop(ac.currentTime + .5) } catch { } }); loops.delete(id) }
     if (t > bird && trk !== 'main') alam(t, fx);
